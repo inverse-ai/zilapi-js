@@ -1,4 +1,7 @@
 name: Release
+# Publishes @zilapi/sdk through npm trusted publishing (OIDC): no npm token is stored anywhere. The npm trusted
+# publisher (inverse-ai/zilapi-js, release.yml) allows `npm stage publish` only, so every release is STAGED and a
+# maintainer approves it on npmjs.com (Staged Packages) or with `npm stage approve <id>`, using 2FA.
 on:
   workflow_dispatch:
     inputs:
@@ -8,7 +11,7 @@ on:
         required: true
         type: string
       dry_run:
-        description: Validate publishing without publishing
+        description: Validate publishing without staging
         default: true
         type: boolean
 permissions:
@@ -21,21 +24,24 @@ env:
   ZILAPI_API_KEY: ''
 jobs:
   release:
+    # Trusted publishing needs a GitHub-hosted runner (no container job).
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    container:
-      image: node:22
+    permissions:
+      contents: read
+      id-token: write # OIDC token for npm trusted publishing and provenance
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false # no caching in release builds
+      # Staged publishing needs npm 11.15.0 or later; pin the CLI instead of relying on the version bundled with Node.
+      - run: npm install -g npm@12.2.3 && npm --version
       - run: npm ci && npm run check
-      - name: Configure npm authentication
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          npm config set registry https://registry.npmjs.org/
-          npm config set "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}"
       - name: Refuse an existing package version
         shell: bash
         run: |
@@ -44,15 +50,14 @@ jobs:
             echo "Version $VERSION already exists on npm. Bump the version before releasing."
             exit 1
           fi
-      - name: Publish
+      - name: Stage the release
         shell: bash
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DIST_TAG: ${{ inputs.dist_tag }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           if [[ "$DRY_RUN" == "true" ]]; then
-            npm publish --access public --tag "$DIST_TAG" --dry-run
+            npm stage publish --access public --tag "$DIST_TAG" --provenance --dry-run
           else
-            npm publish --access public --tag "$DIST_TAG"
+            npm stage publish --access public --tag "$DIST_TAG" --provenance
           fi

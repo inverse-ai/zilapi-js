@@ -1,6 +1,6 @@
 # ZilAPI JavaScript / TypeScript SDK
 
-The official, dependency-free SDK for the ZilAPI media AI API (background removal, audio cleanup). Package: `@zilapi/sdk`, version `0.5.0`.
+The official, dependency-free SDK for the ZilAPI media AI API (background removal, audio cleanup). Package: `@zilapi/sdk`, version `0.5.1`.
 
 ## Install
 
@@ -281,6 +281,8 @@ Browser use requires `dangerouslyAllowBrowser: true`, and live keys (`zil_live_.
 ## Security
 
 The SDK never logs keys. The key is stored in an ES private field, and JSON serialization and Node inspection redact it. Errors retain response metadata, never request headers. API authentication and SDK headers are never forwarded to presigned upload/download URLs; single PUTs send only the server-provided upload headers.
+
+Releases are built and published from this repository's GitHub Actions through npm trusted publishing, with [npm provenance](https://docs.npmjs.com/generating-provenance-statements), so you can check that a published version came from this source. The release workflow needs no stored npm token.
 
 ## Development
 

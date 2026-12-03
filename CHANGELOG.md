@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+No code changes. Releases now come from GitHub Actions through npm trusted publishing, with provenance; the
+README says so.
+
 ## 0.5.0
 
 First release on npm.

@@ -1,6 +1,6 @@
 {
   "name": "@zilapi/sdk",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Official TypeScript/JavaScript SDK for the ZilAPI media AI API: background removal, noise reduction and more.",
   "keywords": [
     "zilapi",
