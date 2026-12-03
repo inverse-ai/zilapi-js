@@ -1,0 +1,58 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: npm distribution tag
+        default: latest
+        required: true
+        type: string
+      dry_run:
+        description: Validate publishing without publishing
+        default: true
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+env:
+  ZILAPI_KEY: ''
+  ZILAPI_API_KEY: ''
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: node:22
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: npm ci && npm run check
+      - name: Configure npm authentication
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm config set registry https://registry.npmjs.org/
+          npm config set "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}"
+      - name: Refuse an existing package version
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "@zilapi/sdk@$VERSION" version; then
+            echo "Version $VERSION already exists on npm. Bump the version before releasing."
+            exit 1
+          fi
+      - name: Publish
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DIST_TAG: ${{ inputs.dist_tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [[ "$DRY_RUN" == "true" ]]; then
+            npm publish --access public --tag "$DIST_TAG" --dry-run
+          else
+            npm publish --access public --tag "$DIST_TAG"
+          fi

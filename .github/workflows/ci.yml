@@ -1,0 +1,32 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  ZILAPI_KEY: ''
+  ZILAPI_API_KEY: ''
+jobs:
+  check:
+    # GitHub-hosted: a public repository must never run pull-request code on a self-hosted runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: node:22
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - run: npm run smoke
+      - run: npm pack --dry-run
