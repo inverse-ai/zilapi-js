@@ -1,6 +1,6 @@
 # ZilAPI JavaScript / TypeScript SDK
 
-The official, dependency-free SDK for the ZilAPI media AI API (background removal, audio cleanup). Package: `@zilapi/sdk`, version `0.5.1`.
+The official, dependency-free SDK for the ZilAPI media AI API (background removal, audio cleanup). Package: `@zilapi/sdk`, version `0.5.2`.
 
 ## Install
 
