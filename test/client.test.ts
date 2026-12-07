@@ -16,7 +16,7 @@ describe('client', () => {
     const h = mock.calls[0]!.headers;
     expect(h.get('authorization')).toBe('Bearer fixture-key');
     expect(h.get('accept')).toBe('application/json');
-    expect(h.get('x-zilapi-client')).toBe('zilapi-js/0.5.1');
+    expect(h.get('x-zilapi-client')).toBe(`zilapi-js/${VERSION}`);
     expect(h.get('user-agent')).toMatch(/^zilapi-js\/0\.5\.1 node\//);
     expect(h.get('x-default')).toBe('yes');
     expect(h.get('x-request')).toBe('yes');

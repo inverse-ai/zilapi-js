@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2
+
+No code changes. The README examples use the API's default Noise Removal model (now `zilapi/nr-4.0`) instead
+of naming `zilapi/nr-4.1`, which is no longer listed. The SDK never pinned a model.
+
 ## 0.5.1
 
 No code changes. Releases now come from GitHub Actions through npm trusted publishing, with provenance; the
