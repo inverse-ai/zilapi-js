@@ -34,7 +34,7 @@ import { ZilAPI } from '@zilapi/sdk';
 
 const client = new ZilAPI();
 const file = await client.files.create('./recording.wav');
-const job = await client.audio.denoise({ file, model: 'zilapi/nr-4.1' });
+const job = await client.audio.denoise({ file }); // the API's default Noise Removal model
 const result = await client.jobs.wait(job.id);
 if (result.status === 'succeeded') {
   await client.jobs.downloadTo(result.id, './recording-clean.mp3');
@@ -71,7 +71,7 @@ Both kinds of key use the same API host, `https://api.zilapi.com`; the key's pre
 const client = new ZilAPI({ apiKey: process.env.ZILAPI_KEY });
 const me = await client.me(); // me.mode is 'test' or 'live'
 const models = await client.models.list();
-const model = await client.models.get('zilapi/nr-4.1');
+const model = await client.models.get('zilapi/nr-4.0');
 const credits = await client.credits.retrieve();
 ```
 
@@ -202,7 +202,7 @@ for await (const job of client.jobs.list({ status: 'succeeded', limit: 100 })) {
 }
 
 // Or request pages explicitly.
-const page = await client.jobs.list({ model: 'zilapi/nr-4.1' });
+const page = await client.jobs.list({ model: 'zilapi/nr-4.0' });
 if (page.hasNextPage()) {
   const next = await page.getNextPage();
 }

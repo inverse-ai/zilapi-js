@@ -7,7 +7,7 @@ export class Models {
   list(options?: RequestOptions): Promise<ModelList> {
     return this.http.request('GET', '/v1/models', options);
   }
-  /** Retrieve a provider/model identifier, such as zilapi/nr-4.1. */
+  /** Retrieve a provider/model identifier, such as zilapi/nr-4.0. */
   async get(id: string, options?: RequestOptions): Promise<Model> {
     const slash = id.indexOf('/');
     if (slash < 1 || slash === id.length - 1) throw new ZilAPIError('Model ID must contain provider/model');
