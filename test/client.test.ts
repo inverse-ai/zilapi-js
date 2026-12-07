@@ -17,7 +17,7 @@ describe('client', () => {
     expect(h.get('authorization')).toBe('Bearer fixture-key');
     expect(h.get('accept')).toBe('application/json');
     expect(h.get('x-zilapi-client')).toBe(`zilapi-js/${VERSION}`);
-    expect(h.get('user-agent')).toMatch(/^zilapi-js\/0\.5\.1 node\//);
+    expect(h.get('user-agent')?.startsWith(`zilapi-js/${VERSION} node/`)).toBe(true);
     expect(h.get('x-default')).toBe('yes');
     expect(h.get('x-request')).toBe('yes');
     expect(JSON.stringify(client)).not.toContain('fixture-key');
