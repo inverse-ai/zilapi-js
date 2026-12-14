@@ -54,7 +54,7 @@ export interface FileError {
   code: string;
   message: string;
 }
-/** The JSON body of `POST /v1/audio/denoise` (the other audio endpoints take the same shape): exactly one input. */
+/** The JSON body of `POST /v1/audio/denoise`: exactly one input (enhance and separate take the same shape; remove-fillers also takes `options`). */
 export type DenoiseIn = ({ file: string; input_url?: never } | { input_url: string; file?: never }) & {
   model?: string | null;
   webhook_url?: string | null;

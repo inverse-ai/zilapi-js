@@ -136,7 +136,7 @@ if (done.status === 'succeeded') {
 }
 ```
 
-`jobs.wait()` returns once a job has succeeded, failed or been canceled. On a bill-after account a finished job can sit in `payment_required` until it is paid, and `wait()` keeps polling (up to its 24-hour default); pass `{ timeout }`, or fetch the output, which pays it from your credit first.
+This example assumes the usual prepaid account. `jobs.wait()` returns once a job has succeeded, failed or been canceled; it does not stop on `payment_required`. On a bill-after account, poll with `jobs.retrieve()` instead and download the outputs when the job is `succeeded` or `payment_required` (the output request pays a `payment_required` job from your credit first, or fails with `402`).
 
 ### Background removal
 

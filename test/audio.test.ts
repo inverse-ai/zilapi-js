@@ -77,6 +77,29 @@ it('every audio method needs exactly one of file or input_url, before any reques
   expect(m.calls).toHaveLength(0);
 });
 
+it('each audio method rejects neither and both inputs at compile time', () => {
+  const c = client(scripted().fetch);
+  const never = () => {
+    // @ts-expect-error: denoise needs an input
+    void c.audio.denoise({});
+    // @ts-expect-error: denoise takes one input
+    void c.audio.denoise({ file: 'f', input_url: URL_IN });
+    // @ts-expect-error: enhance needs an input
+    void c.audio.enhance({});
+    // @ts-expect-error: enhance takes one input
+    void c.audio.enhance({ file: 'f', input_url: URL_IN });
+    // @ts-expect-error: separate needs an input
+    void c.audio.separate({});
+    // @ts-expect-error: separate takes one input
+    void c.audio.separate({ file: 'f', input_url: URL_IN });
+    // @ts-expect-error: removeFillers needs an input
+    void c.audio.removeFillers({ timestamps_only: true });
+    // @ts-expect-error: removeFillers takes one input
+    void c.audio.removeFillers({ file: 'f', input_url: URL_IN });
+  };
+  expect(typeof never).toBe('function'); // compile-time only; never called
+});
+
 it('the DenoiseIn wire type takes a file or an input_url', () => {
   const byFile: DenoiseIn = { file: 'file_1' };
   const byUrl: DenoiseIn = { input_url: URL_IN, model: null };

@@ -8,7 +8,9 @@
 - All audio methods take optional `webhook_url` and `end_user`, like `images.removeBackground()`.
 - All audio methods check for exactly one of `file` / `input_url` (null counts as missing) before sending a
   request; the parameter types now say so too (`file` or `input_url`, not both, not neither).
-- `DenoiseIn` (the wire type) accepts `input_url`.
+- `DenoiseIn` (the wire type) accepts `input_url`. It is now a type alias (a union), so code that did
+  `interface X extends DenoiseIn` should use `type X = DenoiseIn & { ... }`.
+- A `null` `model` is no longer sent; omitting it gives the same API default.
 - New exported types: `AudioInput`, `AudioJobParams`, `EnhanceParams`, `SeparateParams`.
 
 ## 0.5.2
