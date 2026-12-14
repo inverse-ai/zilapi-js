@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- `audio.enhance()` (Speech Enhancement, `POST /v1/audio/enhance`) and `audio.separate()` (Vocal Separation,
+  `POST /v1/audio/separate`, outputs `vocals` and `instrumental`): pass a ready `file` or an https `input_url`.
+- `audio.denoise()` accepts `input_url` as well as `file` (exactly one). Calls that pass `file` are unchanged.
+- All audio methods check for exactly one of `file` / `input_url` before sending a request.
+- New exported types: `AudioJobParams`, `EnhanceParams`, `SeparateParams`.
+
 ## 0.5.2
 
 No code changes. The README examples use the API's default Noise Removal model (now `zilapi/nr-4.0`) instead
