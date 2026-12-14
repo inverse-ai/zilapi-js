@@ -54,10 +54,12 @@ export interface FileError {
   code: string;
   message: string;
 }
-export interface DenoiseIn {
-  file: string;
+/** The JSON body of `POST /v1/audio/denoise` (the other audio endpoints take the same shape): exactly one input. */
+export type DenoiseIn = ({ file: string; input_url?: never } | { input_url: string; file?: never }) & {
   model?: string | null;
-}
+  webhook_url?: string | null;
+  end_user?: string | null;
+};
 export interface Job {
   cost: JobCost;
   created_at: string;

@@ -101,7 +101,7 @@ Use `files.retrieve(id)` for metadata and `files.delete(id)` to delete a retaine
 
 ## Jobs
 
-`audio.denoise({ file | input_url, model? })` takes a file ID, a `FileObject`, or an https `input_url` the API downloads (exactly one). `jobs.retrieve(id)` returns its current status. `jobs.cancel(id)` cancels queued work; started jobs return `409 job_not_cancelable`. An already-canceled job can be canceled again.
+`audio.denoise({ file | input_url, model?, webhook_url?, end_user? })` (Noise Removal, $0.033 per audio minute, billed by the millisecond with a 1-second minimum) takes a file ID, a `FileObject`, or an https `input_url` the API downloads (exactly one). Every audio method also takes an optional `webhook_url` (where the signed `job.succeeded` / `job.failed` webhook goes) and `end_user` (your ID for the person or tenant the job is for). `jobs.retrieve(id)` returns its current status. `jobs.cancel(id)` cancels queued work; started jobs return `409 job_not_cancelable`. An already-canceled job can be canceled again.
 
 ### Filler removal
 
@@ -123,9 +123,9 @@ if (done.status === 'succeeded') {
 
 ### Speech enhancement and vocal separation
 
-`audio.enhance({ file | input_url, model? })` (`POST /v1/audio/enhance`, Speech Enhancement, $0.043 per audio minute) turns noisy, echoey, muffled or phone-quality speech into clear speech. Output: `audio`.
+`audio.enhance({ file | input_url, model?, webhook_url?, end_user? })` (`POST /v1/audio/enhance`, Speech Enhancement, $0.043 per audio minute) turns noisy, echoey, muffled or phone-quality speech into clear speech. Output: `audio`.
 
-`audio.separate({ file | input_url, model? })` (`POST /v1/audio/separate`, Vocal Separation, $0.033 per audio minute) splits a recording into two outputs: `vocals` (the voice) and `instrumental` (everything else). Both are billed by the millisecond with a 1-second minimum; omit `model` to use the API's default model.
+`audio.separate({ file | input_url, model?, webhook_url?, end_user? })` (`POST /v1/audio/separate`, Vocal Separation, $0.033 per audio minute) splits a recording into two outputs: `vocals` (the voice) and `instrumental` (everything else). Both are billed by the millisecond with a 1-second minimum; omit `model` to use the API's default model.
 
 ```ts
 const job = await client.audio.separate({ input_url: 'https://example.com/interview.wav' });
@@ -135,6 +135,8 @@ if (done.status === 'succeeded') {
   await client.jobs.downloadTo(done, 'interview-background.mp3', { name: 'instrumental' });
 }
 ```
+
+`jobs.wait()` returns once a job has succeeded, failed or been canceled. On a bill-after account a finished job can sit in `payment_required` until it is paid, and `wait()` keeps polling (up to its 24-hour default); pass `{ timeout }`, or fetch the output, which pays it from your credit first.
 
 ### Background removal
 

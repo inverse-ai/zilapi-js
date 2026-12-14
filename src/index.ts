@@ -6,6 +6,7 @@ export { Page, PagePromise } from './core/pagination';
 export type { RequestOptions } from './core/http';
 export type { FileCreateOptions, FileWaitOptions } from './resources/files';
 export type {
+  AudioInput,
   AudioJobParams,
   DenoiseParams,
   EnhanceParams,

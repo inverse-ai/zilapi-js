@@ -5,8 +5,11 @@
 - `audio.enhance()` (Speech Enhancement, `POST /v1/audio/enhance`) and `audio.separate()` (Vocal Separation,
   `POST /v1/audio/separate`, outputs `vocals` and `instrumental`): pass a ready `file` or an https `input_url`.
 - `audio.denoise()` accepts `input_url` as well as `file` (exactly one). Calls that pass `file` are unchanged.
-- All audio methods check for exactly one of `file` / `input_url` before sending a request.
-- New exported types: `AudioJobParams`, `EnhanceParams`, `SeparateParams`.
+- All audio methods take optional `webhook_url` and `end_user`, like `images.removeBackground()`.
+- All audio methods check for exactly one of `file` / `input_url` (null counts as missing) before sending a
+  request; the parameter types now say so too (`file` or `input_url`, not both, not neither).
+- `DenoiseIn` (the wire type) accepts `input_url`.
+- New exported types: `AudioInput`, `AudioJobParams`, `EnhanceParams`, `SeparateParams`.
 
 ## 0.5.2
 

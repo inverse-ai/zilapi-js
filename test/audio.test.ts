@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
-import { ZilAPI, ZilAPIError } from '../src/index';
+import { ZilAPI, ZilAPIError, type AudioJobParams, type DenoiseIn } from '../src/index';
 import { BASE, file, job, json, scripted } from './helpers';
 
 function client(fetch: typeof globalThis.fetch) {
   return new ZilAPI({ apiKey: 'x', baseURL: BASE, fetch });
 }
 const URL_IN = 'https://example.com/talk.wav';
+const METHODS = ['denoise', 'enhance', 'separate', 'removeFillers'] as const;
 
 it('creates denoise jobs from an https input_url', async () => {
   const m = scripted({ method: 'POST', path: BASE + '/v1/audio/denoise', reply: json(job(), 202) });
@@ -35,14 +36,53 @@ for (const [method, path] of [
   });
 }
 
+it('every audio method forwards webhook_url and end_user, and omits them when unset', async () => {
+  const paths = ['/v1/audio/denoise', '/v1/audio/enhance', '/v1/audio/separate', '/v1/audio/remove-fillers'];
+  const m = scripted(
+    ...paths.flatMap((path) =>
+      [1, 2].map(() => ({ method: 'POST', path: BASE + path, reply: json(job(), 202) })),
+    ),
+  );
+  const c = client(m.fetch);
+  const extra = { webhook_url: 'https://app.example.com/hooks/zilapi', end_user: 'user-42' };
+  for (const method of METHODS) {
+    await c.audio[method]({ input_url: URL_IN, ...extra });
+    await c.audio[method]({ file: 'file_1' });
+  }
+  for (let i = 0; i < METHODS.length; i++) {
+    expect(JSON.parse(m.calls[2 * i]!.body as string)).toEqual({ input_url: URL_IN, ...extra });
+    expect(JSON.parse(m.calls[2 * i + 1]!.body as string)).toEqual({ file: 'file_1' });
+  }
+});
+
 it('every audio method needs exactly one of file or input_url, before any request', async () => {
   const m = scripted();
   const c = client(m.fetch);
-  for (const method of ['denoise', 'enhance', 'separate', 'removeFillers'] as const) {
+  const loose = (value: unknown) => value as AudioJobParams; // what plain JavaScript callers can pass
+  for (const method of METHODS) {
+    // @ts-expect-error: an input is required
     await expect(c.audio[method]({})).rejects.toBeInstanceOf(ZilAPIError);
+    // @ts-expect-error: only one input is allowed
     await expect(c.audio[method]({ file: 'file_1', input_url: URL_IN })).rejects.toThrow('exactly one');
+    for (const bad of [
+      undefined,
+      null,
+      { file: null },
+      { input_url: null },
+      { file: null, input_url: null },
+    ]) {
+      await expect(c.audio[method](loose(bad))).rejects.toThrow('Pass exactly one of file or input_url');
+    }
   }
   expect(m.calls).toHaveLength(0);
+});
+
+it('the DenoiseIn wire type takes a file or an input_url', () => {
+  const byFile: DenoiseIn = { file: 'file_1' };
+  const byUrl: DenoiseIn = { input_url: URL_IN, model: null };
+  // @ts-expect-error: not both
+  const both: DenoiseIn = { file: 'file_1', input_url: URL_IN };
+  expect([byFile, byUrl, both]).toHaveLength(3);
 });
 
 it('retries a create with the same idempotency key', async () => {
