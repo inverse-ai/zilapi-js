@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+
+- `audio.enhance()` (Speech Enhancement, `POST /v1/audio/enhance`) and `audio.separate()` (Vocal Separation,
+  `POST /v1/audio/separate`, outputs `vocals` and `instrumental`): pass a ready `file` or an https `input_url`.
+- `audio.denoise()` accepts `input_url` as well as `file` (exactly one). Calls that pass `file` are unchanged.
+- All audio methods take optional `webhook_url` and `end_user`, like `images.removeBackground()`.
+- All audio methods check for exactly one of `file` / `input_url` (null counts as missing) before sending a
+  request; the parameter types now say so too (`file` or `input_url`, not both, not neither).
+- `DenoiseIn` (the wire type) accepts `input_url`. It is now a type alias (a union), so code that did
+  `interface X extends DenoiseIn` should use `type X = DenoiseIn & { ... }`.
+- A `null` `model` is no longer sent; omitting it gives the same API default.
+- New exported types: `AudioInput`, `AudioJobParams`, `EnhanceParams`, `SeparateParams`.
+
 ## 0.5.2
 
 No code changes. The README examples use the API's default Noise Removal model (now `zilapi/nr-4.0`) instead

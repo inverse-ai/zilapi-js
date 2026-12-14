@@ -34,7 +34,7 @@ for (const sdk of [esm, cjs]) {
   for (const [resource, methods] of Object.entries({
     models: ['list', 'get'],
     files: ['create', 'retrieve', 'delete', 'waitUntilReady'],
-    audio: ['denoise', 'removeFillers'],
+    audio: ['denoise', 'enhance', 'separate', 'removeFillers'],
     images: ['removeBackground'],
     jobs: ['retrieve', 'list', 'cancel', 'wait', 'output', 'download', 'downloadTo'],
     credits: ['retrieve'],

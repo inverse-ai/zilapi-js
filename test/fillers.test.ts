@@ -63,8 +63,10 @@ it('creates filler removal jobs from a file or a URL, with timestamps_only', asy
 it('needs exactly one of file or input_url', async () => {
   const m = scripted();
   const c = client(m.fetch);
+  // @ts-expect-error: an input is required
   await expect(c.audio.removeFillers({})).rejects.toBeInstanceOf(ZilAPIError);
   await expect(
+    // @ts-expect-error: only one input is allowed
     c.audio.removeFillers({ file: 'file_1', input_url: 'https://example.com/a.wav' }),
   ).rejects.toThrow('exactly one');
   expect(m.calls).toHaveLength(0);

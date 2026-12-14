@@ -1,6 +1,6 @@
 # ZilAPI JavaScript / TypeScript SDK
 
-The official, dependency-free SDK for the ZilAPI media AI API (background removal, audio cleanup). Package: `@zilapi/sdk`, version `0.5.2`.
+The official, dependency-free SDK for the ZilAPI media AI API (background removal, audio cleanup). Package: `@zilapi/sdk`, version `0.6.0`.
 
 ## Install
 
@@ -101,7 +101,7 @@ Use `files.retrieve(id)` for metadata and `files.delete(id)` to delete a retaine
 
 ## Jobs
 
-`audio.denoise({ file, model? })` takes a file ID or a `FileObject`. `jobs.retrieve(id)` returns its current status. `jobs.cancel(id)` cancels queued work; started jobs return `409 job_not_cancelable`. An already-canceled job can be canceled again.
+`audio.denoise({ file | input_url, model?, webhook_url?, end_user? })` (Noise Removal, $0.033 per audio minute, billed by the millisecond with a 1-second minimum) takes a file ID, a `FileObject`, or an https `input_url` the API downloads (exactly one). Every audio method also takes an optional `webhook_url` (where the signed `job.succeeded` / `job.failed` webhook goes) and `end_user` (your ID for the person or tenant the job is for). `jobs.retrieve(id)` returns its current status. `jobs.cancel(id)` cancels queued work; started jobs return `409 job_not_cancelable`. An already-canceled job can be canceled again.
 
 ### Filler removal
 
@@ -120,6 +120,23 @@ if (done.status === 'succeeded') {
 ```
 
 `timestamps_only: true` skips the edited audio: the job has only the `fillers` output, and `output_duration_seconds` is null. The price is the same. In `jobs.list()` the report is a summary (`segments` is null); `jobs.retrieve()` returns every segment.
+
+### Speech enhancement and vocal separation
+
+`audio.enhance({ file | input_url, model?, webhook_url?, end_user? })` (`POST /v1/audio/enhance`, Speech Enhancement, $0.043 per audio minute) turns noisy, echoey, muffled or phone-quality speech into clear speech. Output: `audio`.
+
+`audio.separate({ file | input_url, model?, webhook_url?, end_user? })` (`POST /v1/audio/separate`, Vocal Separation, $0.033 per audio minute) splits a recording into two outputs: `vocals` (the voice) and `instrumental` (everything else). Both are billed by the millisecond with a 1-second minimum; omit `model` to use the API's default model.
+
+```ts
+const job = await client.audio.separate({ input_url: 'https://example.com/interview.wav' });
+const done = await client.jobs.wait(job.id);
+if (done.status === 'succeeded') {
+  await client.jobs.downloadTo(done, 'interview-voice.mp3', { name: 'vocals' });
+  await client.jobs.downloadTo(done, 'interview-background.mp3', { name: 'instrumental' });
+}
+```
+
+This example assumes the usual prepaid account. `jobs.wait()` returns once a job has succeeded, failed or been canceled; it does not stop on `payment_required`. On a bill-after account, poll with `jobs.retrieve()` instead and download the outputs when the job is `succeeded` or `payment_required` (the output request pays a `payment_required` job from your credit first, or fails with `402`).
 
 ### Background removal
 

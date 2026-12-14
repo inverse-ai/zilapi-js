@@ -5,7 +5,14 @@ export * from './core/errors';
 export { Page, PagePromise } from './core/pagination';
 export type { RequestOptions } from './core/http';
 export type { FileCreateOptions, FileWaitOptions } from './resources/files';
-export type { DenoiseParams, RemoveFillersParams } from './resources/audio';
+export type {
+  AudioInput,
+  AudioJobParams,
+  DenoiseParams,
+  EnhanceParams,
+  RemoveFillersParams,
+  SeparateParams,
+} from './resources/audio';
 export { BackgroundRemoval } from './resources/images';
 export type {
   BackgroundRemovalWaitOptions,
