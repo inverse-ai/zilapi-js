@@ -96,7 +96,7 @@ export class BackgroundRemoval {
   get mask(): JobOutputFile | undefined {
     return this.job.output?.files?.find((f) => f.name === 'mask');
   }
-  /** When the outputs are deleted (7 days after success). */
+  /** When the outputs are deleted (24 hours after success). */
   get expiresAt(): string | null {
     return this.job.output?.expires_at ?? null;
   }
