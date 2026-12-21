@@ -174,20 +174,20 @@ it.each(['succeeded', 'failed', 'canceled'] as const)(
     expect((await client(m.fetch).jobs.wait('job_1')).status).toBe(status);
   },
 );
-it('wait checks immediately, every 15s for 5 minutes, then every 60s', async () => {
+it('wait checks immediately, every 2s for 5 minutes, then every 60s', async () => {
   vi.useFakeTimers();
   const times: number[] = [];
   const start = Date.now();
   const fetch = vi.fn<typeof globalThis.fetch>(async () => {
     times.push(Date.now() - start);
-    return json(job(times.length === 23 ? 'succeeded' : 'processing'));
+    return json(job(times.length === 153 ? 'succeeded' : 'processing'));
   });
   const onPoll = vi.fn();
   const p = client(fetch).jobs.wait('job_1', { onPoll });
   await vi.runAllTimersAsync();
   await p;
-  expect(times).toEqual([...Array.from({ length: 21 }, (_, i) => i * 15000), 360000, 420000]);
-  expect(onPoll).toHaveBeenCalledTimes(23);
+  expect(times).toEqual([...Array.from({ length: 151 }, (_, i) => i * 2000), 360000, 420000]);
+  expect(onPoll).toHaveBeenCalledTimes(153);
 });
 it.each(['number', 'function'])('wait supports custom %s intervals', async (kind) => {
   vi.useFakeTimers();
