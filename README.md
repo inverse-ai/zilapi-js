@@ -1,5 +1,7 @@
 # ZilAPI JavaScript / TypeScript SDK
 
+Website: [zilapi.com](https://zilapi.com/) · Docs: [zilapi.com/docs](https://zilapi.com/docs/) · Quickstart: [zilapi.com/docs/quickstart](https://zilapi.com/docs/quickstart/) · API reference: [zilapi.com/docs/api](https://zilapi.com/docs/api/)
+
 The official, dependency-free SDK for the ZilAPI media AI API (background removal, audio cleanup). Package: `@zilapi/sdk`, version `0.6.0`.
 
 ## Install
