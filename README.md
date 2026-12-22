@@ -2,7 +2,7 @@
 
 Website: [zilapi.com](https://zilapi.com/) · Docs: [zilapi.com/docs](https://zilapi.com/docs/) · Quickstart: [zilapi.com/docs/quickstart](https://zilapi.com/docs/quickstart/) · API reference: [zilapi.com/docs/api](https://zilapi.com/docs/api/)
 
-The official, dependency-free SDK for the ZilAPI media AI API (background removal, audio cleanup). Package: `@zilapi/sdk`, version `0.6.0`.
+The official, dependency-free SDK for the ZilAPI media AI API (background removal, audio cleanup). Package: `@zilapi/sdk`, version `0.6.1`.
 
 ## Install
 
@@ -199,7 +199,7 @@ export async function removeBackground(src: string, dst: string): Promise<void> 
 | response body (PNG)                  | `result.saveTo(path)` / `result.download()`                               |
 | `type`, `size`, `bg_color`, `format` | not supported: the output is always a full-size PNG cut-out plus its mask |
 
-`jobs.wait` checks immediately, then every 15 seconds for its first 5 minutes, and every 60 seconds afterward. Its default timeout is 24 hours. It **returns** all terminal statuses (`succeeded`, `failed`, `canceled`); check the returned status and error. `WaitTimeoutError.last` contains the last observed object (or `undefined` when none was fetched).
+`jobs.wait` checks immediately, then every 2 seconds for its first 5 minutes, and every 60 seconds afterward. Its default timeout is 24 hours. It **returns** all terminal statuses (`succeeded`, `failed`, `canceled`); check the returned status and error. `WaitTimeoutError.last` contains the last observed object (or `undefined` when none was fetched).
 
 ```ts
 const controller = new AbortController();

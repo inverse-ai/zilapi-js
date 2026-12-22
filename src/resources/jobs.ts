@@ -74,7 +74,8 @@ export class Jobs {
       (job) => ['succeeded', 'failed', 'canceled'].includes(job.status),
       options,
       86400000,
-      (elapsed) => (elapsed < 300000 ? 15000 : 60000),
+      // Most jobs finish in 2-7 s: check every 2 s for 5 minutes, then every minute (was 15 s; night review 12-21).
+      (elapsed) => (elapsed < 300000 ? 2000 : 60000),
       options.onPoll,
     );
   }
